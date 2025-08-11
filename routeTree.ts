@@ -1,40 +1,60 @@
-import { createRootRoute, createRoute, Outlet } from "@tanstack/react-router";
-import About from "./src/components/About";
-import Contact from "./src/components/Contact";
+import {
+  createRootRoute,
+  createRoute,
+  Outlet,
+  redirect,
+} from '@tanstack/react-router';
+import About from './src/components/About';
+import Contact from './src/components/Contact';
+import Login from './src/auth/login/Login';
+import Signup from './src/auth/signup/Signup';
 
 const rootRoute = createRootRoute({
   component: Outlet,
 });
 
+const homeRedirectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({
+      to: '/auth/login',
+    });
+  },
+});
+
+const signupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth/signup',
+  component: Signup,
+});
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/",
+  path: '/auth/login',
+  component: Login,
 });
 
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
-  component: Outlet, // Changed: Remove About component, use Outlet
-  path: "/about",
+  component: Outlet,
+  path: '/about',
 });
 
-// Index route for /about (when visiting /about exactly)
 const aboutIndexRoute = createRoute({
   getParentRoute: () => aboutRoute,
-  component: About, // Added: Move About component here
-  path: "/",
+  component: About,
+  path: '/',
 });
 
-// Contact route nested under about (/about/contact)
 const contactRoute = createRoute({
   getParentRoute: () => aboutRoute,
   component: Contact,
-  path: "/contact",
+  path: '/contact',
 });
 
 export const routeTree = rootRoute.addChildren([
+  homeRedirectRoute,
   indexRoute,
-  aboutRoute.addChildren([
-    aboutIndexRoute, // Handles /about
-    contactRoute, // Handles /about/contact
-  ]),
+  signupRoute,
+  aboutRoute.addChildren([aboutIndexRoute, contactRoute]),
 ]);
